@@ -73,6 +73,17 @@
         let allData = [];
         let cashbackChart = null;
 
+        function formatDate12Hr(dateObj) {
+            return dateObj.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
         document.getElementById('timeRange').addEventListener('change', function() {
             const customContainer = document.getElementById('customDateContainer');
             if (this.value === 'custom') {
@@ -98,13 +109,14 @@
                 
                 rows.forEach(row => {
                     const [date, rate] = row.split(',');
-                    if(date && rate) {
-                        // Create valid date format for parsing (replacing space with T if needed)
-                        const isoDateStr = date.replace(' ', 'T');
+                    if (date && rate) {
+                        const cleanDate = date.trim();
+                        const cleanRate = rate.trim();
+                        const dateObj = new Date(cleanDate.replace(' ', 'T'));
                         allData.push({
-                            dateStr: date,
-                            timestamp: new Date(isoDateStr).getTime(),
-                            rate: parseFloat(rate)
+                            dateStr: formatDate12Hr(dateObj),
+                            timestamp: dateObj.getTime(),
+                            rate: parseFloat(cleanRate)
                         });
                     }
                 });
@@ -147,11 +159,9 @@
                 const endVal = document.getElementById('endDate').value;
                 
                 if (startVal) {
-                    // Append local time start of day
                     startCutoff = new Date(startVal + 'T00:00:00').getTime();
                 }
                 if (endVal) {
-                    // Append local time end of day
                     endCutoff = new Date(endVal + 'T23:59:59').getTime();
                 }
             } else if (days !== 'all') {
